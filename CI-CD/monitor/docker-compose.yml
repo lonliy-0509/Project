@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.51.2
+    container_name: prometheus
+    restart: always
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/config/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/config/rules:/etc/prometheus/rules
+      - ./prometheus/data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
+    network_mode: "host"
+
+  # 新增：Grafana服务
+  grafana:
+    image: grafana/grafana:11.1.0  # 长期稳定版
+    container_name: grafana
+    restart: always
+    ports:
+      - "3000:3000"  # Grafana Web UI端口
+    volumes:
+      - ./grafana/data:/var/lib/grafana  # 持久化Grafana配置、大盘、用户数据
+    environment:
+      - TZ=Asia/Shanghai  # 设置时区
+      - GF_SECURITY_ADMIN_PASSWORD=Aa@123ljf  # 自定义初始管理员密码，也可以后续修改
+    network_mode: "host"  # 和Prometheus同网络，方便访问数据源
+
+  # 新：Alertmanager告警
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: alertmanager
+    restart: always
+    volumes:
+      - ./alertmanager/config/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+      - ./alertmanager/data:/alertmanager
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+      - '--web.listen-address=:9093'
+    network_mode: "host"

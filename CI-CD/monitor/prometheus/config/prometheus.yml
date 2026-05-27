@@ -1,0 +1,66 @@
+# 全局配置
+global:
+  scrape_interval: 15s      # 每15秒抓取一次指标
+  evaluation_interval: 15s  # 每15秒评估一次告警规则
+  scrape_timeout: 10s       # 抓取超时时间
+
+# 新增：Alertmanager对接配置
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - "47.86.224.185:9093"  # Alertmanager地址
+
+# 告警规则文件路径（后续配置告警时用）
+rule_files:
+  - "rules/*.yml" #所有告警规则都在rules目录下
+
+# 抓取配置（核心：告诉Prometheus去哪里抓指标）
+scrape_configs:
+  # 1. 监控Prometheus自身
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # 2. 服务器节点监控（后续我们把3台服务器都加进来）
+  - job_name: "node_exporter"
+    static_configs:
+      - targets:
+          - "47.86.224.185:9100"    # Jenkins构建服务器
+          - "47.86.237.57:9100"     # Harbor镜像仓库服务器（你的实际IP）
+          - "47.86.238.223:9100"    # 生产应用服务器（你的实际IP）
+        labels:
+          group: "服务器节点"
+
+  # 3. Docker容器监控
+  - job_name: "cadvisor"
+    static_configs:
+      - targets:
+          - "47.86.224.185:8081"  # Jenkins服务器容器
+          - "47.86.237.57:8081"  # Harbor服务器容器
+          - "47.86.238.223:8081"  # 生产服务器容器
+        labels:
+          group: "容器监控"
+
+  # 4.jenkins流水线
+  - job_name: "jenkins"
+    static_configs:
+      - targets: ["47.86.224.185:8888"]
+        labels:
+          group: "流水线监控"
+
+  # 5. Spring Boot应用监控
+  - job_name: "springboot-demo"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["47.86.238.223:80"]
+        labels:
+          group: "业务应用"
+
+  # 6. Harbor镜像仓库监控
+  - job_name: "harbor"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets: ["47.86.237.57:9090"]
+        labels:
+          group: "CI/CD组件"

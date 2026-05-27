@@ -1,0 +1,17 @@
+{
+	"ulid": "01KS4EF99562H88SQJY3TDCHX6",
+	"minTime": 1779328800040,
+	"maxTime": 1779336000000,
+	"stats": {
+		"numSamples": 4692078,
+		"numSeries": 11713,
+		"numChunks": 37554
+	},
+	"compaction": {
+		"level": 1,
+		"sources": [
+			"01KS4EF99562H88SQJY3TDCHX6"
+		]
+	},
+	"version": 1
+}

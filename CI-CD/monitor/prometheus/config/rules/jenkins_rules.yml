@@ -1,0 +1,29 @@
+groups:
+- name: Jenkins简易告警
+  rules:
+  # 1. 监控采集服务挂了（必加）
+  - alert: Jenkins采集服务断开
+    expr: up{job="jenkins"} == 0
+    for: 10s
+    labels:
+      severity: 严重
+    annotations:
+      description: "Jenkins监控8888端口断开，脚本已停止运行！"
+
+  # 2. 构建失败告警（核心）
+  - alert: Jenkins构建失败
+    expr: jenkins_build_failure == 1
+    for: 0s
+    labels:
+      severity: 警告
+    annotations:
+      description: "流水线 {{ $labels.job_name }} 构建失败！"
+
+  # 3. 构建超时告警（超过60秒触发）
+  - alert: Jenkins构建超时
+    expr: jenkins_build_duration > 60
+    for: 5s
+    labels:
+      severity: 警告
+    annotations:
+      description: "流水线 {{ $labels.job_name }} 构建超时(>60秒)！"

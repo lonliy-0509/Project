@@ -1,0 +1,42 @@
+groups:
+- name: 服务器基础告警
+  rules:
+  # CPU使用率过高
+  - alert: CPU使用率过高
+    expr: 100 - avg(irate(node_cpu_seconds_total{mode="idle"}[5m])) by (instance) * 100 > 80
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      title: "服务器CPU使用率过高"
+      description: "服务器 {{ $labels.instance }} CPU使用率超过80%，当前值: {{ $value }}%"
+
+  # 内存使用率过高
+  - alert: 内存使用率过高
+    expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      title: "服务器内存使用率过高"
+      description: "服务器 {{ $labels.instance }} 内存使用率超过85%，当前值: {{ $value }}%"
+
+  # 磁盘使用率过高（所有分区）
+  - alert: 磁盘使用率过高
+    expr: (1 - (node_filesystem_avail_bytes{mountpoint!="/boot",fstype!="tmpfs"} / node_filesystem_size_bytes{mountpoint!="/boot",fstype!="tmpfs"})) * 100 > 85
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      title: "服务器磁盘使用率过高"
+      description: "服务器 {{ $labels.instance }} 分区 {{ $labels.mountpoint }} 使用率超过85%，当前值: {{ $value }}%"
+
+  # 服务器离线
+  - alert: 服务器离线
+    expr: up{job="node_exporter"} == 0
+    for: 10s
+    labels:
+      severity: critical
+    annotations:
+      title: "服务器离线"
+      description: "服务器 {{ $labels.instance }} 监控已断开，请检查服务状态！"

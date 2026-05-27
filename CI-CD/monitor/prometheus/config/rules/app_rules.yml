@@ -1,0 +1,32 @@
+groups:
+- name: 应用服务告警
+  rules:
+  # 1. 应用服务离线（核心）
+  - alert: 应用服务离线
+    expr: up{job="springboot"} == 0
+    for: 10s
+    labels:
+      severity: critical
+    annotations:
+      title: "应用服务离线"
+      description: "应用服务 {{ $labels.instance }} 已停止运行，无法访问！"
+
+  # 2. 应用接口5xx错误
+  - alert: 接口5xx错误
+    expr: sum(rate(http_server_requests_seconds_count{status=~"5.."}[1m])) > 0
+    for: 10s
+    labels:
+      severity: warning
+    annotations:
+      title: "应用接口500错误"
+      description: "应用 {{ $labels.instance }} 出现服务器内部错误，请检查日志！"
+
+  # 3. 应用接口响应超时
+  - alert: 接口响应超时
+    expr: sum(rate(http_server_requests_seconds_sum[1m])) / sum(rate(http_server_requests_seconds_count[1m])) > 1
+    for: 30s
+    labels:
+      severity: warning
+    annotations:
+      title: "应用接口响应超时"
+      description: "应用接口平均响应时间超过1秒，当前耗时: {{ $value }}s"

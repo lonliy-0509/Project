@@ -1,0 +1,22 @@
+groups:
+- name: Harbor仓库告警
+  rules:
+  # Harbor存储使用率过高
+  - alert: Harbor存储使用率过高
+    expr: (harbor_storage_used_bytes / harbor_storage_total_bytes) * 100 > 80
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      title: "Harbor存储使用率过高"
+      description: "Harbor仓库存储使用率超过80%，当前值: {{ $value }}%"
+
+  # Harbor服务离线
+  - alert: Harbor服务离线
+    expr: up{job="harbor"} == 0
+    for: 10s
+    labels:
+      severity: critical
+    annotations:
+      title: "Harbor服务离线"
+      description: "Harbor仓库监控已断开，请检查服务状态！"

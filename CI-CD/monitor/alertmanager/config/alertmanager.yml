@@ -1,0 +1,21 @@
+global:
+  resolve_timeout: 5m
+  smtp_from: "639229474@qq.com"
+  smtp_smarthost: "smtp.qq.com:465"
+  smtp_auth_username: "639229474@qq.com"
+  smtp_auth_password: "zlmsdcayyasvbfbg"
+  smtp_require_tls: false
+
+route:
+  group_by: ['alertname']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1m
+  receiver: 'email-admin'
+
+receivers:
+- name: 'email-admin'
+  email_configs:
+  - to: '501149656@qq.com'
+    send_resolved: true
+    text: "告警名称：{{ .AlertName }}\n告警级别：{{ .Labels.severity }}\n告警实例：{{ .Labels.instance }}\n告警描述：{{ .Annotations.description }}"
